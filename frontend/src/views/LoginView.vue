@@ -33,10 +33,6 @@ import { RouterLink } from 'vue-router';
 </script>
 
 <style lang="scss" scoped>
-/*
- * Стили только этой страницы. title, input и button уже подключены
- * глобально через pages.scss в app.scss.
- */
 @use "../assets/scss/layout/sign-form.scss";
 @use "../assets/scss/blocks/close.scss";
 </style>
