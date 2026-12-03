@@ -1,153 +1,89 @@
 <template>
-  <form action="#" method="post" class="layout-form">
+  <form action="#" method="post" class="layout-form" @submit.prevent="onSubmit">
     <main class="content cart">
       <div class="container">
         <div class="cart__title">
           <h1 class="title title--big">Корзина</h1>
         </div>
 
-        <ul class="cart-list sheet">
-          <li class="cart-list__item">
+        <ul v-if="!cart.isEmpty" class="cart-list sheet">
+          <li v-for="pizza in cart.pizzas" :key="pizza.id" class="cart-list__item">
             <div class="product cart-list__product">
               <img
                 src="@/assets/img/product.svg"
                 class="product__img"
                 width="56"
                 height="56"
-                alt="Капричоза"
+                :alt="pizza.name"
               >
               <div class="product__text">
-                <h2>Капричоза</h2>
+                <h2>{{ pizza.name }}</h2>
                 <ul>
-                  <li>30 см, на тонком тесте</li>
-                  <li>Соус: томатный</li>
-                  <li>Начинка: грибы, лук, ветчина, пармезан, ананас</li>
+                  <li>{{ sizeName(pizza.sizeId) }}, {{ doughLabel(pizza.doughId) }}</li>
+                  <li>Соус: {{ sauceName(pizza.sauceId) }}</li>
+                  <li>Начинка: {{ fillingsNames(pizza.ingredients) }}</li>
                 </ul>
               </div>
             </div>
 
-            <div class="counter cart-list__counter">
-              <button type="button" class="counter__button counter__button--minus">
-                <span class="visually-hidden">Меньше</span>
-              </button>
-              <input type="text" name="counter" class="counter__input" value="1">
-              <button type="button" class="counter__button counter__button--plus counter__button--orange">
-                <span class="visually-hidden">Больше</span>
-              </button>
-            </div>
+            <AppCounter
+              class="cart-list__counter"
+              :value="pizza.quantity"
+              :min="1"
+              :max="MAX_QUANTITY"
+              @increment="cart.incrementPizzaQuantity(pizza.id)"
+              @decrement="cart.decrementPizzaQuantity(pizza.id)"
+            />
 
             <div class="cart-list__price">
-              <b>782 ₽</b>
+              <b>{{ cart.pizzaPrice(pizza) }} ₽</b>
             </div>
 
             <div class="cart-list__button">
-              <button type="button" class="cart-list__edit">Изменить</button>
-            </div>
-          </li>
-          <li class="cart-list__item">
-            <div class="product cart-list__product">
-              <img
-                src="@/assets/img/product.svg"
-                class="product__img"
-                width="56"
-                height="56"
-                alt="Любимая пицца"
+              <button
+                type="button"
+                class="cart-list__edit"
+                @click="cart.removePizza(pizza.id)"
               >
-              <div class="product__text">
-                <h2>Любимая пицца</h2>
-                <ul>
-                  <li>30 см, на тонком тесте</li>
-                  <li>Соус: томатный</li>
-                  <li>Начинка: грибы, лук, ветчина, пармезан, ананас, бекон, блю чиз</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="counter cart-list__counter">
-              <button type="button" class="counter__button counter__button--minus">
-                <span class="visually-hidden">Меньше</span>
+                Удалить
               </button>
-              <input type="text" name="counter" class="counter__input" value="2">
-              <button type="button" class="counter__button counter__button--plus counter__button--orange">
-                <span class="visually-hidden">Больше</span>
-              </button>
-            </div>
-
-            <div class="cart-list__price">
-              <b>782 ₽</b>
-            </div>
-
-            <div class="cart-list__button">
-              <button type="button" class="cart-list__edit">Изменить</button>
             </div>
           </li>
         </ul>
 
+        <p v-else class="cart-list sheet">
+          В корзине пока пусто — соберите пиццу в конструкторе.
+        </p>
+
         <div class="cart__additional">
           <ul class="additional-list">
-            <li class="additional-list__item sheet">
+            <li
+              v-for="product in cart.miscList"
+              :key="product.id"
+              class="additional-list__item sheet"
+            >
               <p class="additional-list__description">
-                <img src="@/assets/img/cola.svg" width="39" height="60" alt="Coca-Cola 0,5 литра">
-                <span>Coca-Cola 0,5 литра</span>
+                <img
+                  :src="miscImage(product)"
+                  width="39"
+                  height="60"
+                  :alt="product.name"
+                >
+                <span>{{ product.name }}</span>
               </p>
 
               <div class="additional-list__wrapper">
-                <div class="counter additional-list__counter">
-                  <button type="button" class="counter__button counter__button--minus">
-                    <span class="visually-hidden">Меньше</span>
-                  </button>
-                  <input type="text" name="counter" class="counter__input" value="2">
-                  <button type="button" class="counter__button counter__button--plus counter__button--orange">
-                    <span class="visually-hidden">Больше</span>
-                  </button>
-                </div>
+                <AppCounter
+                  class="additional-list__counter"
+                  :value="miscQuantity(product.id)"
+                  :min="0"
+                  :max="MAX_QUANTITY"
+                  @increment="cart.incrementMisc(product.id)"
+                  @decrement="cart.decrementMisc(product.id)"
+                />
 
                 <div class="additional-list__price">
-                  <b>× 56 ₽</b>
-                </div>
-              </div>
-            </li>
-            <li class="additional-list__item sheet">
-              <p class="additional-list__description">
-                <img src="@/assets/img/sauce.svg" width="39" height="60" alt="Острый соус">
-                <span>Острый соус</span>
-              </p>
-
-              <div class="additional-list__wrapper">
-                <div class="counter additional-list__counter">
-                  <button type="button" class="counter__button counter__button--minus">
-                    <span class="visually-hidden">Меньше</span>
-                  </button>
-                  <input type="text" name="counter" class="counter__input" value="2">
-                  <button type="button" class="counter__button counter__button--plus counter__button--orange">
-                    <span class="visually-hidden">Больше</span>
-                  </button>
-                </div>
-
-                <div class="additional-list__price">
-                  <b>× 30 ₽</b>
-                </div>
-              </div>
-            </li>
-            <li class="additional-list__item sheet">
-              <p class="additional-list__description">
-                <img src="@/assets/img/potato.svg" width="39" height="60" alt="Картошка из печи">
-                <span>Картошка из печи</span>
-              </p>
-
-              <div class="additional-list__wrapper">
-                <div class="counter additional-list__counter">
-                  <button type="button" class="counter__button counter__button--minus">
-                    <span class="visually-hidden">Меньше</span>
-                  </button>
-                  <input type="text" name="counter" class="counter__input" value="2">
-                  <button type="button" class="counter__button counter__button--plus counter__button--orange">
-                    <span class="visually-hidden">Больше</span>
-                  </button>
-                </div>
-
-                <div class="additional-list__price">
-                  <b>× 56 ₽</b>
+                  <b>× {{ product.price }} ₽</b>
                 </div>
               </div>
             </li>
@@ -168,7 +104,13 @@
 
             <label class="input input--big-label">
               <span>Контактный телефон:</span>
-              <input type="text" name="tel" placeholder="+7 999-999-99-99">
+              <input
+                type="text"
+                name="tel"
+                placeholder="+7 999-999-99-99"
+                :value="cart.phone"
+                @input="cart.setPhone($event.target.value)"
+              >
             </label>
 
             <div class="cart-form__address">
@@ -210,11 +152,13 @@
         Перейти к конструктору<br>чтоб собрать ещё одну пиццу
       </p>
       <div class="footer__price">
-        <b>Итого: 2 228 ₽</b>
+        <b>Итого: {{ cart.totalPrice }} ₽</b>
       </div>
 
       <div class="footer__submit">
-        <button type="submit" class="button">Оформить заказ</button>
+        <button type="submit" class="button" :disabled="cart.isEmpty">
+          Оформить заказ
+        </button>
       </div>
     </section>
   </form>
@@ -222,6 +166,53 @@
 
 <script setup>
 import { RouterLink } from 'vue-router';
+import { AppCounter } from '@/common/components';
+import { useCartStore } from '@/stores';
+import doughCatalog from '@/mocks/dough.json';
+import sizesCatalog from '@/mocks/sizes.json';
+import saucesCatalog from '@/mocks/sauces.json';
+import ingredientsCatalog from '@/mocks/ingredients.json';
+import colaImg from '@/assets/img/cola.svg';
+import sauceImg from '@/assets/img/sauce.svg';
+import potatoImg from '@/assets/img/potato.svg';
+
+const MAX_QUANTITY = 10;
+
+const cart = useCartStore();
+
+/* Картинки доп. товаров по id из моков */
+const MISC_IMAGES = {
+  1: colaImg,
+  2: sauceImg,
+  3: potatoImg
+};
+
+/* Названия для расшифровки состава пиццы */
+const byId = (list, id) => list.find(item => item.id === id);
+
+const sizeName = id => byId(sizesCatalog, id)?.name ?? '';
+
+const sauceName = id => byId(saucesCatalog, id)?.name ?? '';
+
+const DOUGH_FORMS = { 1: 'тонком', 2: 'толстом' };
+const doughLabel = id => `на ${DOUGH_FORMS[id] ?? 'тонком'} тесте`;
+
+const fillingsNames = list => {
+  const names = (list ?? [])
+    .map(item => byId(ingredientsCatalog, item.ingredientId)?.name)
+    .filter(Boolean);
+
+  return names.length ? names.join(', ') : 'нет';
+};
+
+const miscQuantity = id => {
+  return cart.misc.find(item => item.miscId === id)?.quantity ?? 0;
+};
+
+const miscImage = product => MISC_IMAGES[product.id] ?? colaImg;
+
+/* Отправка заказа появится, когда подключим API */
+const onSubmit = () => {};
 </script>
 
 <style lang="scss" scoped>

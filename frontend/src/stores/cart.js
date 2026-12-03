@@ -1,6 +1,10 @@
 import { ref, computed } from 'vue';
 import { defineStore } from 'pinia';
 import miscProducts from '@/mocks/misc.json';
+import doughCatalog from '@/mocks/dough.json';
+import sizesCatalog from '@/mocks/sizes.json';
+import saucesCatalog from '@/mocks/sauces.json';
+import ingredientsCatalog from '@/mocks/ingredients.json';
 
 /*
  * Корзина — то, что уйдёт в POST /orders:
@@ -22,10 +26,20 @@ export const useCartStore = defineStore('cart', () => {
   const phone = ref('');
 
   /* Цены справочников — чтобы показать сумму до отправки на сервер. */
-  const doughPrices = ref({});
-  const saucePrices = ref({});
-  const ingredientPrices = ref({});
-  const sizeMultipliers = ref({});
+  const pricesFrom = list => list.reduce((acc, item) => {
+    acc[item.id] = item.price;
+    return acc;
+  }, {});
+
+  const multipliersFrom = list => list.reduce((acc, item) => {
+    acc[item.id] = item.multiplier ?? 1;
+    return acc;
+  }, {});
+
+  const doughPrices = ref(pricesFrom(doughCatalog));
+  const saucePrices = ref(pricesFrom(saucesCatalog));
+  const ingredientPrices = ref(pricesFrom(ingredientsCatalog));
+  const sizeMultipliers = ref(multipliersFrom(sizesCatalog));
 
   let nextPizzaId = 1;
 
@@ -206,6 +220,7 @@ export const useCartStore = defineStore('cart', () => {
     miscPrice,
     totalPrice,
     isEmpty,
+    pizzaPrice,          
     setPriceLists,
     addPizza,
     removePizza,

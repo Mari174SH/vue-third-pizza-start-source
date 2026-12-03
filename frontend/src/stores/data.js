@@ -54,6 +54,14 @@ export const useDataStore = defineStore('data', () => {
     return id;
   };
 
+  const removeOrder = id => {
+    const index = orders.value.findIndex(item => item.id === id);
+
+    if (index !== -1) {
+      orders.value.splice(index, 1);
+    }
+  };
+
   const addressesCount = computed(() => addresses.value.length);
 
   return {
@@ -66,6 +74,7 @@ export const useDataStore = defineStore('data', () => {
     updateAddress,
     removeAddress,
     setOrders,
+    removeOrder,
     addOrder
   };
 });
