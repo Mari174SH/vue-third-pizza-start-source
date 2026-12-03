@@ -14,3 +14,8 @@
     </header>
 </template>
 
+<style lang="scss" scoped>
+@use "../assets/scss/layout/header.scss";
+@use "../assets/scss/blocks/logo.scss";
+@use "../assets/scss/blocks/icon.scss";
+</style>

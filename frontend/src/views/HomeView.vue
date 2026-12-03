@@ -155,3 +155,18 @@ import sizeClasses from '../common/data/sizes';
 import sauceClasses from '../common/data/sauces';
 import ingredientClasses from '../common/data/ingredients';
 </script>
+
+<style lang="scss" scoped>
+@use "../assets/scss/layout/content.scss";
+@use "../assets/scss/layout/sheet.scss";
+@use "../assets/scss/blocks/title.scss";
+@use "../assets/scss/blocks/dough.scss";
+@use "../assets/scss/blocks/diameter.scss";
+@use "../assets/scss/blocks/ingredients.scss";
+@use "../assets/scss/blocks/filling.scss";
+@use "../assets/scss/blocks/counter.scss";
+@use "../assets/scss/blocks/radio.scss";
+@use "../assets/scss/blocks/input.scss";
+@use "../assets/scss/blocks/button.scss";
+@use "../assets/scss/blocks/pizza.scss";
+</style>

@@ -1,3 +1,4 @@
+@use "../ds-system/ds-typography";
 
 .cart-form {
   display: flex;
@@ -17,7 +18,7 @@
 }
 
 .cart-form__label {
-  @include b-s16-h19;
+  @include ds-typography.b-s16-h19;
 
   white-space: nowrap;
 }
