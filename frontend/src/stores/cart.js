@@ -1,6 +1,6 @@
 import { ref, computed } from 'vue';
 import { defineStore } from 'pinia';
-import misc from '@/mocks/misc.json';
+import miscProducts from '@/mocks/misc.json';
 
 /*
  * Корзина — то, что уйдёт в POST /orders:
@@ -9,14 +9,40 @@ import misc from '@/mocks/misc.json';
 export const useCartStore = defineStore('cart', () => {
   /* Позиции пицц — снимки из конструктора, у каждой свой локальный id */
   const pizzas = ref([]);
-  const miscList = ref(misc);
 
-  /* [{ miscId, quantity }] */
+  /* Каталог доп. товаров из моков */
+  const miscList = ref(miscProducts);
+
+  /* [{ miscId, quantity }] — выбранные доп. товары */
   const misc = ref([]);
   const addressId = ref(null);
   const phone = ref('');
 
+  /* Цены справочников — чтобы показать сумму до отправки на сервер. */
+  const doughPrices = ref({});
+  const saucePrices = ref({});
+  const ingredientPrices = ref({});
+  const sizeMultipliers = ref({});
+
   let nextPizzaId = 1;
+
+  const setPriceLists = ({ dough, sauces, ingredients, sizes }) => {
+    doughPrices.value = dough ?? {};
+    saucePrices.value = sauces ?? {};
+    ingredientPrices.value = ingredients ?? {};
+    sizeMultipliers.value = sizes ?? {};
+  };
+
+  const pizzaPrice = pizza => {
+    const doughPrice = doughPrices.value[pizza.doughId] ?? 0;
+    const saucePrice = saucePrices.value[pizza.sauceId] ?? 0;
+    const fillingsPrice = (pizza.ingredients ?? []).reduce((sum, item) => {
+      return sum + (ingredientPrices.value[item.ingredientId] ?? 0) * item.quantity;
+    }, 0);
+    const multiplier = sizeMultipliers.value[pizza.sizeId] ?? 1;
+
+    return (doughPrice + saucePrice + fillingsPrice) * multiplier * (pizza.quantity ?? 1);
+  };
 
   const addPizza = pizza => {
     pizzas.value.push({
@@ -58,12 +84,32 @@ export const useCartStore = defineStore('cart', () => {
     }
   };
 
-  const totalPrice = computed(() => {
+  /* Геттер: количество пицц в корзине (штук, не позиций) */
+  const pizzasCount = computed(() => {
+    return pizzas.value.reduce((sum, pizza) => sum + (pizza.quantity ?? 1), 0);
+  });
+
+  /* Геттер: сумма всех доп. товаров (напитки, соусы, картошка) */
+  const miscPrice = computed(() => {
     return misc.value.reduce((sum, item) => {
       const product = miscList.value.find(value => value.id === item.miscId);
       return sum + (product?.price ?? 0) * item.quantity;
     }, 0);
   });
+
+  /*
+   * Геттер: сумма пицц в корзине. Считается по справочникам, которые стор
+   * получает снаружи через setPriceLists, — пока их нет, выдаёт 0.
+   */
+  const pizzasPrice = computed(() => {
+    return pizzas.value.reduce((sum, pizza) => sum + pizzaPrice(pizza), 0);
+  });
+
+  /* Геттер: итоговая сумма заказа */
+  const totalPrice = computed(() => pizzasPrice.value + miscPrice.value);
+
+  /* Геттер: корзина пуста — по нему блокируем кнопку «Оформить» */
+  const isEmpty = computed(() => pizzas.value.length === 0 && misc.value.length === 0);
 
   const clear = () => {
     pizzas.value = [];
@@ -79,7 +125,12 @@ export const useCartStore = defineStore('cart', () => {
     misc,
     addressId,
     phone,
+    pizzasCount,
+    pizzasPrice,
+    miscPrice,
     totalPrice,
+    isEmpty,
+    setPriceLists,
     addPizza,
     removePizza,
     incrementMisc,

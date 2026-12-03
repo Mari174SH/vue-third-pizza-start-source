@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import dough from '@/mocks/dough.json';
 import sizes from '@/mocks/sizes.json';
 import sauces from '@/mocks/sauces.json';
-import ingredients from '@/mocks/ingredients.json';
+import ingredientsCatalog from '@/mocks/ingredients.json';
 import { MAX_INGREDIENT_QUANTITY } from '@/common/constants';
 
 /*
@@ -15,7 +15,7 @@ export const usePizzaStore = defineStore('pizza', () => {
   const doughList = ref(dough);
   const sizeList = ref(sizes);
   const sauceList = ref(sauces);
-  const ingredientList = ref(ingredients);
+  const ingredientList = ref(ingredientsCatalog);
 
   /* Поля модели Pizza */
   const name = ref('Ваша пицца');
@@ -29,15 +29,29 @@ export const usePizzaStore = defineStore('pizza', () => {
 
   const findPrice = (list, id) => list.find(item => item.id === id)?.price ?? 0;
 
-  const totalPrice = computed(() => {
-    const doughPrice = findPrice(doughList.value, doughId.value);
-    const saucePrice = findPrice(sauceList.value, sauceId.value);
-    const fillingsPrice = ingredients.value.reduce((sum, item) => {
+  /* Геттер: сколько стоит тесто выбранного типа */
+  const doughPrice = computed(() => findPrice(doughList.value, doughId.value));
+
+  /* Геттер: сколько стоит выбранный соус */
+  const saucePrice = computed(() => findPrice(sauceList.value, sauceId.value));
+
+  /* Геттер: шаг изменения количества (шаг +1): всё, что не тесто и не соус */
+  const ingredientsPrice = computed(() => {
+    return ingredients.value.reduce((sum, item) => {
       return sum + findPrice(ingredientList.value, item.ingredientId) * item.quantity;
     }, 0);
-    const multiplier = sizeList.value.find(item => item.id === sizeId.value)?.multiplier ?? 1;
+  });
 
-    return (doughPrice + saucePrice + fillingsPrice) * multiplier * quantity.value;
+  /* Геттер: множитель размера (23 см — 1, 32 см — 1.5, 45 см — 2) */
+  const sizeMultiplier = computed(() => {
+    return sizeList.value.find(item => item.id === sizeId.value)?.multiplier ?? 1;
+  });
+
+  /* Геттер: итоговая цена одной пиццы с учётом размера и количества */
+  const totalPrice = computed(() => {
+    return (doughPrice.value + saucePrice.value + ingredientsPrice.value)
+      * sizeMultiplier.value
+      * quantity.value;
   });
 
   const incrementIngredient = id => {
@@ -97,6 +111,10 @@ export const usePizzaStore = defineStore('pizza', () => {
     sizeId,
     sauceId,
     ingredients,
+    doughPrice,
+    saucePrice,
+    ingredientsPrice,
+    sizeMultiplier,
     totalPrice,
     incrementIngredient,
     decrementIngredient,

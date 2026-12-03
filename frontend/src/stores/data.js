@@ -54,10 +54,13 @@ export const useDataStore = defineStore('data', () => {
     return id;
   };
 
+  const addressesCount = computed(() => addresses.value.length);
+
   return {
     addresses,
     orders,
     defaultAddress,
+    addressesCount,
     setAddresses,
     addAddress,
     updateAddress,
