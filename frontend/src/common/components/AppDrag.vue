@@ -1,5 +1,6 @@
 <template>
-  <div
+  <component
+    :is="tag"
     class="app-drag"
     :class="{ 'app-drag--dragging': isDragging }"
     draggable="true"
@@ -7,7 +8,7 @@
     @dragend="onDragEnd"
   >
     <slot />
-  </div>
+  </component>
 </template>
 
 <script setup>
@@ -19,6 +20,12 @@ const props = defineProps({
   payload: {
     type: [Object, Array, String, Number],
     required: true
+  },
+
+  /* Тег обёртки: div по умолчанию, li — если компонент внутри списка */
+  tag: {
+    type: String,
+    default: 'div'
   }
 });
 
