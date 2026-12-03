@@ -2,32 +2,30 @@ import { ref, computed } from 'vue';
 import { defineStore } from 'pinia';
 
 /*
- * Данные — справочники, которые нужны нескольким страницам:
- * адреса доставки и история заказов. Позже приедут с API,
- * поэтому структура сразу предполагает загрузку.
+ * Данные — сущности, которые на бэкенде лежат отдельными ресурсами:
+ *   Address: { id, name, street, building, flat, comment, userId }
+ *   Order:   { id, phone, userId, addressId, orderPizzas, orderMisc, orderAddress }
+ *
+ * Поля повторяют API, поэтому адреса и заказы можно отправить на сервер
+ * без переименований.
  */
 export const useDataStore = defineStore('data', () => {
-  const addresses = ref([
-    {
-      id: 1,
-      name: 'Тест',
-      street: 'Невский пр.',
-      house: '22',
-      apartment: '46',
-      comment: 'Позвоните, пожалуйста, от проходной',
-      isDefault: true
-    }
-  ]);
+  /* Адреса доставки — как в GET /addresses */
+  const addresses = ref([]);
 
+  /* История заказов — как в GET /orders */
   const orders = ref([]);
 
-  const defaultAddress = computed(
-    () => addresses.value.find(item => item.isDefault) ?? addresses.value[0] ?? null
-  );
+  const defaultAddress = computed(() => addresses.value[0] ?? null);
+
+  const setAddresses = list => {
+    addresses.value = list;
+  };
 
   const addAddress = address => {
-    const id = addresses.value.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+    const id = addresses.value.reduce((max, item) => Math.max(max, item.id ?? 0), 0) + 1;
     addresses.value.push({ id, ...address });
+    return id;
   };
 
   const updateAddress = (id, patch) => {
@@ -51,14 +49,16 @@ export const useDataStore = defineStore('data', () => {
   };
 
   const addOrder = order => {
-    const id = orders.value.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+    const id = orders.value.reduce((max, item) => Math.max(max, item.id ?? 0), 0) + 1;
     orders.value.push({ id, ...order });
+    return id;
   };
 
   return {
     addresses,
     orders,
     defaultAddress,
+    setAddresses,
     addAddress,
     updateAddress,
     removeAddress,

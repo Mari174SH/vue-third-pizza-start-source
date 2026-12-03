@@ -7,43 +7,44 @@ import ingredients from '@/mocks/ingredients.json';
 import { MAX_INGREDIENT_QUANTITY } from '@/common/constants';
 
 /*
- * Пицца — это конструктор: выбранное тесто, размер, соус и порции начинки.
- * Состояние живёт здесь, а не в HomeView, чтобы его можно было прочитать
- * из других мест (например, при повторении заказа из истории).
+ * Пицца — конструктор текущей сборки. Повторяет модель Pizza из API:
+ *   { name, quantity, doughId, sizeId, sauceId, ingredients: [{ ingredientId, quantity }] }
  */
 export const usePizzaStore = defineStore('pizza', () => {
-  /* Справочники — они неизменяемы, но в сторе их удобно держать рядом */
+  /* Справочники — нужны, чтобы считать цену и показывать варианты */
   const doughList = ref(dough);
   const sizeList = ref(sizes);
   const sauceList = ref(sauces);
   const ingredientList = ref(ingredients);
 
-  /* Текущий выбор */
+  /* Поля модели Pizza */
+  const name = ref('Ваша пицца');
+  const quantity = ref(1);
   const doughId = ref(1);
   const sizeId = ref(2);
   const sauceId = ref(1);
 
-  /* [{ ingredientId, quantity }] */
-  const ingredientsSelected = ref([]);
+  /* [{ ingredientId, quantity }] — ровно как в Order.pizzas[].ingredients */
+  const ingredients = ref([]);
 
   const findPrice = (list, id) => list.find(item => item.id === id)?.price ?? 0;
 
   const totalPrice = computed(() => {
     const doughPrice = findPrice(doughList.value, doughId.value);
     const saucePrice = findPrice(sauceList.value, sauceId.value);
-    const fillingsPrice = ingredientsSelected.value.reduce((sum, item) => {
+    const fillingsPrice = ingredients.value.reduce((sum, item) => {
       return sum + findPrice(ingredientList.value, item.ingredientId) * item.quantity;
     }, 0);
     const multiplier = sizeList.value.find(item => item.id === sizeId.value)?.multiplier ?? 1;
 
-    return (doughPrice + saucePrice + fillingsPrice) * multiplier;
+    return (doughPrice + saucePrice + fillingsPrice) * multiplier * quantity.value;
   });
 
   const incrementIngredient = id => {
-    const item = ingredientsSelected.value.find(value => value.ingredientId === id);
+    const item = ingredients.value.find(value => value.ingredientId === id);
 
     if (!item) {
-      ingredientsSelected.value.push({ ingredientId: id, quantity: 1 });
+      ingredients.value.push({ ingredientId: id, quantity: 1 });
       return;
     }
 
@@ -53,7 +54,7 @@ export const usePizzaStore = defineStore('pizza', () => {
   };
 
   const decrementIngredient = id => {
-    const item = ingredientsSelected.value.find(value => value.ingredientId === id);
+    const item = ingredients.value.find(value => value.ingredientId === id);
 
     if (!item) {
       return;
@@ -62,28 +63,27 @@ export const usePizzaStore = defineStore('pizza', () => {
     item.quantity -= 1;
 
     if (item.quantity <= 0) {
-      ingredientsSelected.value.splice(ingredientsSelected.value.indexOf(item), 1);
+      ingredients.value.splice(ingredients.value.indexOf(item), 1);
     }
   };
 
-  /*
-   * Снимок текущей пиццы — в таком виде он уходит в корзину.
-   * Возвращаем копии массивов, а не ссылки на состояние стора,
-   * иначе правка корзины потянет за собой конструктор.
-   */
+  /* Объект в форме Pizza из API — его кладём в корзину */
   const getPizzaData = () => ({
+    name: name.value,
+    quantity: quantity.value,
     doughId: doughId.value,
     sizeId: sizeId.value,
     sauceId: sauceId.value,
-    ingredients: ingredientsSelected.value.map(item => ({ ...item })),
-    price: totalPrice.value
+    ingredients: ingredients.value.map(item => ({ ...item }))
   });
 
   const reset = () => {
+    name.value = 'Ваша пицца';
+    quantity.value = 1;
     doughId.value = 1;
     sizeId.value = 2;
     sauceId.value = 1;
-    ingredientsSelected.value = [];
+    ingredients.value = [];
   };
 
   return {
@@ -91,10 +91,12 @@ export const usePizzaStore = defineStore('pizza', () => {
     sizeList,
     sauceList,
     ingredientList,
+    name,
+    quantity,
     doughId,
     sizeId,
     sauceId,
-    ingredientsSelected,
+    ingredients,
     totalPrice,
     incrementIngredient,
     decrementIngredient,

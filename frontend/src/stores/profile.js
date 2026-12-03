@@ -2,33 +2,42 @@ import { ref, computed } from 'vue';
 import { defineStore } from 'pinia';
 
 /*
- * Профиль: кто вошёл на сайт.
- * Пока данные статичные — авторизацию добавим позже, тогда здесь
- * появятся login/logout и запрос к API.
+ * Профиль — модель User из API:
+ *   { id, name, email, avatar, phone }
  */
 export const useProfileStore = defineStore('profile', () => {
   const user = ref({
-    id: 1,
-    name: 'Василий Ложкин',
-    phone: '+7 999-999-99-99',
-    email: 'example@mail.ru',
-    avatar: 'user5@2x.jpg'
+    id: '',
+    name: '',
+    email: '',
+    avatar: '',
+    phone: ''
   });
 
-  const isAuthenticated = computed(() => Boolean(user.value));
+  /* Вошёл пользователь или нет — решает токен, а не объект user */
+  const token = ref('');
+
+  const isAuthenticated = computed(() => Boolean(token.value));
 
   const setUser = data => {
     user.value = data;
   };
 
+  const setToken = value => {
+    token.value = value;
+  };
+
   const logout = () => {
-    user.value = null;
+    user.value = { id: '', name: '', email: '', avatar: '', phone: '' };
+    token.value = '';
   };
 
   return {
     user,
+    token,
     isAuthenticated,
     setUser,
+    setToken,
     logout
   };
 });
