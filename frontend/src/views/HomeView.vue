@@ -122,11 +122,6 @@ const decrementIngredient = id => {
 </script>
 
 <style lang="scss" scoped>
-@use "../assets/scss/layout/content.scss";
-@use "../assets/scss/layout/sheet.scss";
-@use "../assets/scss/blocks/title.scss";
-@use "../assets/scss/blocks/input.scss";
-@use "../assets/scss/blocks/button.scss";
 @use "../assets/scss/blocks/ingredients.scss";
 </style>
 
