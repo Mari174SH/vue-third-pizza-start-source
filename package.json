@@ -5,5 +5,8 @@
   },
   "scripts": {
     "prepare": "husky install"
+  },
+  "dependencies": {
+    "vue-router": "^4.6.5"
   }
 }
